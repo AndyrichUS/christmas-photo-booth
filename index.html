@@ -66,10 +66,22 @@ input{font:inherit}
 #home{left:calc(env(safe-area-inset-left) + 18px)}
 
 /* result */
-#result{background:#0b1f19;align-items:center;justify-content:center;gap:14px;padding:16px}
-#photo{max-width:100%;max-height:calc(100% - 230px);border-radius:10px;box-shadow:0 10px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-#result label{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;color:var(--muted)}
-#name{width:min(320px,80vw);padding:12px 16px;border-radius:14px;border:2px solid #2d5a4b;background:#10291f;color:#fff;font-size:18px}
+#result{background:#0b1f19;flex-direction:row;align-items:safe center;justify-content:center;gap:28px;padding:20px;overflow-y:auto}
+#photoWrap{flex:1 1 0;display:flex;justify-content:center;align-items:center;height:100%}
+#panel{flex:0 0 340px;display:flex;flex-direction:column;gap:10px}
+#panel h2{font:italic 700 34px/1 "Playfair Display",serif;margin:0 0 4px}
+.lbl{color:var(--muted);font-size:15px;margin:6px 0 0}
+.chk{display:flex;gap:12px;align-items:center;background:#133227;border-radius:14px;padding:10px 14px;cursor:pointer}
+.chk input{width:26px;height:26px;accent-color:var(--gold);flex:none}
+.chk b{display:block;font-size:16px}.chk small{display:block;color:var(--muted);font-size:13px}
+#send{justify-content:center;font-size:20px;padding:16px}
+#retake{justify-content:center;background:transparent;border:2px solid #2d5a4b}
+#qrOut{background:#fff;color:#111;border-radius:14px;padding:12px;text-align:center}
+#qrOut p{margin:4px 0 0;font-weight:700;font-size:14px}
+#qr2{width:150px;height:150px;margin:0 auto}#qr2 svg{width:100%;height:100%}
+@media(max-width:760px){#result{flex-direction:column;justify-content:flex-start}#photoWrap{flex:none;height:auto}#panel{flex:none;width:100%;max-width:420px}#photo{max-height:55vh}}
+#photo{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#name{width:100%;padding:12px 16px;border-radius:14px;border:2px solid #2d5a4b;background:#10291f;color:#fff;font-size:18px}
 #name:focus{outline:none;border-color:var(--gold)}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .btn{background:#24594a;padding:14px 24px;border-radius:999px;font-weight:700;font-size:17px;display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:#fff}
@@ -152,15 +164,21 @@ input{font:inherit}
 </section>
 
 <section id="result" class="screen">
-  <img id="photo" alt="Your photo strip">
-  <label for="name">Add your family name: <input id="name" maxlength="32" placeholder="e.g. The Smith Family" autocomplete="off"></label>
-  <div class="row">
-    <button class="btn pri" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg>Text / AirDrop</button>
-    <button class="btn" id="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Print</button>
-    <button class="btn" id="saveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Save</button>
+  <div id="photoWrap"><img id="photo" alt="Your photo strip"></div>
+  <div id="panel">
+    <h2>Looking good!</h2>
+    <label class="lbl" for="name">Family name for the top (optional)</label>
+    <input id="name" maxlength="32" placeholder="e.g. The Smith Family" autocomplete="off">
+    <p class="lbl">Where should it go? Pick any.</p>
+    <label class="chk" id="rowAlbum"><input type="checkbox" id="oAlbum" checked><span><b>Christmas 2026 album + TV</b><small>Shows on the TV and the album website</small></span></label>
+    <label class="chk"><input type="checkbox" id="oText"><span><b>Text or AirDrop it</b><small>Send it to your phone</small></span></label>
+    <label class="chk"><input type="checkbox" id="oPrint"><span><b>Print it</b><small>Prints on the printer</small></span></label>
+    <label class="chk"><input type="checkbox" id="oSave"><span><b>Save to Photos</b><small>On this device</small></span></label>
+    <button class="btn pri" id="send">Send</button>
+    <div id="qrOut" hidden><div id="qr2"></div><p>Scan to download your photo</p></div>
+    <div class="note" id="note"></div>
     <button class="btn" id="retake">Start over</button>
   </div>
-  <div class="note" id="note"></div>
 </section>
 
 <section id="settings" class="screen">
@@ -194,10 +212,11 @@ input{font:inherit}
     <div id="gal"></div>
 
     <h3>QR sign for the wall</h3>
-    <a class="btn" href="sign.html" target="_blank">Open printable QR sign</a>
+    <a class="btn" href="sign.html" target="_blank">Open printable QR sign</a> <a class="btn" href="album.html?tv" target="_blank">Open TV slideshow</a>
   </div>
 </section>
 
+<script src="config.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="scenes.js"></script>
 <script src="stickers.js"></script>
@@ -411,7 +430,7 @@ $('shoot').onclick = async () => {
   }
   stickerStart = -1; sctx.clearRect(0, 0, W, H);
   $('place').style.display = 'none'; $('dots').style.display = 'none';
-  cur = { id: Date.now(), name: '' }; $('name').value = ''; $('note').textContent = '';
+  cur = { id: Date.now(), name: '' }; $('name').value = ''; $('note').textContent = ''; $('qrOut').hidden = true;
   await compose(); show('result'); busy = false; $('shoot').disabled = false; poke();
 };
 
@@ -459,15 +478,34 @@ async function shareBlob(blobs) {
   files.forEach(f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); });
   return false;
 }
-$('share').onclick = async () => {
-  await latest(); const ok = await shareBlob([cur.blob]);
-  $('note').textContent = ok ? 'Pick Messages to text it, or AirDrop to send it to a phone nearby.' : 'If nothing happened, press and hold the photo and choose Save or Share.';
+// ---------- sending: album/TV, text, print, save (any combination) ----------
+const C = window.BOOTH_CONFIG || {};
+const ALBUM = !!C.cloudName;
+if (!ALBUM) $('rowAlbum').style.display = 'none';
+if (PHONE) $('oSave').checked = true;
+async function upload(blob) {
+  const fd = new FormData(); fd.append('file', blob, 'christmas-2026.jpg'); fd.append('upload_preset', C.uploadPreset); fd.append('tags', C.tag);
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(C.cloudName)}/image/upload`, { method: 'POST', body: fd });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status); return j;
+}
+const retry = []; // uploads that failed (e.g. Wi-Fi blip) are retried every minute
+setInterval(async () => { for (const it of retry.splice(0)) { try { await upload(it); } catch (e) { retry.push(it); } } }, 60000);
+$('send').onclick = async () => {
+  const want = { album: ALBUM && $('oAlbum').checked, text: $('oText').checked, print: $('oPrint').checked, save: $('oSave').checked };
+  if (!Object.values(want).some(Boolean)) { $('note').textContent = 'Tick at least one option above.'; return; }
+  await latest(); const blob = cur.blob, msgs = [];
+  let up = null;
+  if (want.album && cur.sentBlob !== blob) { cur.sentBlob = blob; up = upload(blob); $('note').textContent = 'Sending to the album…'; }
+  if (want.text || want.save) { const ok = await shareBlob([blob]); msgs.push(ok ? (want.text ? 'Pick Messages or AirDrop to send it.' : 'Choose "Save Image".') : 'Saved to downloads.'); }
+  if (want.print) { await new Promise(r => setTimeout(r, 200)); print(); msgs.push('Sent to the printer.'); }
+  if (up) {
+    try {
+      const j = await up; const link = BOOTH_URL + 'photo.html?id=' + encodeURIComponent(j.public_id) + '&v=' + j.version;
+      $('qr2').innerHTML = qrSvg(link); $('qrOut').hidden = false; msgs.unshift('Added to the album! It will be on the TV in a few seconds.');
+    } catch (e) { retry.push(blob); msgs.unshift('The album upload failed (Wi-Fi?). It will retry automatically.'); }
+  }
+  $('note').textContent = msgs.join(' ');
 };
-$('saveBtn').onclick = async () => {
-  await latest(); const ok = await shareBlob([cur.blob]);
-  $('note').textContent = ok ? 'Choose "Save Image" to put it in Photos.' : 'Saved to your downloads.';
-};
-$('print').onclick = async () => { await latest(); setTimeout(() => print(), 150); };
 $('retake').onclick = () => { clearTimeout(idle); show('booth'); };
 let idle; function poke() { clearTimeout(idle); idle = setTimeout(() => { if ($('result').classList.contains('on')) show(PHONE ? 'booth' : 'start'); }, 120000); }
 ['pointerdown', 'keydown'].forEach(t => $('result').addEventListener(t, poke));

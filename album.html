@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas 2026 album</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f2a22;--ink:#fff;--muted:#bcd3c9;--red:#e63946;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif}
+header{max-width:1240px;margin:0 auto;padding:32px 20px 10px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+h1{font:italic 700 clamp(36px,6vw,58px)/1.05 "Playfair Display",Georgia,serif;margin:0}
+header p{margin:6px 0 0;color:var(--muted)}
+.btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 22px;font:700 16px Montserrat,sans-serif;cursor:pointer;text-decoration:none}
+main{max-width:1240px;margin:0 auto;padding:16px 20px 50px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+main a{display:block;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);background:#163a2f}
+main img{display:block;width:100%;height:auto}
+.empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:60px 0}
+/* TV slideshow */
+#tv{position:fixed;inset:0;background:#081a14;display:none;align-items:center;justify-content:center;cursor:none}
+body.tv #tv{display:flex}
+body.tv header,body.tv main{display:none}
+#tv img{position:absolute;max-width:92vw;max-height:84vh;border-radius:12px;box-shadow:0 20px 80px rgba(0,0,0,.6);opacity:0;transition:opacity 1.2s}
+#tv img.on{opacity:1}
+#tvTitle{position:absolute;top:2.5vh;left:0;right:0;text-align:center;font:italic 700 4.5vh/1 "Playfair Display",serif}
+#tvFoot{position:absolute;bottom:2.5vh;left:0;right:0;text-align:center;color:var(--muted);font-size:2.2vh}
+#new{position:absolute;top:2.5vh;right:3vw;background:var(--red);padding:.6vh 1.6vw;border-radius:999px;font-weight:700;font-size:2.4vh;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Christmas 2026</h1><p id="sub">Every photo strip from the booth. Tap one to download it.</p></div>
+  <a class="btn" href="?tv">Play as TV slideshow</a>
+</header>
+<main id="grid"><p class="empty">Loading photos…</p></main>
+<div id="tv"><div id="tvTitle">Christmas 2026</div><span id="new">New!</span><img id="a" alt=""><img id="b" alt=""><div id="tvFoot"></div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const C = window.BOOTH_CONFIG || {}, $ = id => document.getElementById(id);
+const TV = new URLSearchParams(location.search).has('tv');
+if (TV) document.body.classList.add('tv');
+const img = (r, t) => `https://res.cloudinary.com/${encodeURIComponent(C.cloudName)}/image/upload/${t ? t + '/' : ''}v${r.version}/${r.public_id}.${r.format || 'jpg'}`;
+let list = [], seen = new Set(), first = true, queue = [];
+
+async function load() {
+  if (!C.cloudName) { $('grid').innerHTML = '<p class="empty">The album isn\'t connected yet: add the Cloudinary cloud name to config.js.</p>'; return; }
+  try {
+    const r = await fetch(`https://res.cloudinary.com/${encodeURIComponent(C.cloudName)}/image/list/${encodeURIComponent(C.tag)}.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    list = (data.resources || []).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+  } catch (e) { if (!list.length) $('grid').innerHTML = '<p class="empty">No photos yet. They\'ll show up here as people use the booth.</p>'; return; }
+  const fresh = list.filter(r => !seen.has(r.public_id));
+  fresh.forEach(r => seen.add(r.public_id));
+  if (!first) queue.unshift(...fresh);
+  first = false;
+  $('grid').innerHTML = list.length ? list.map(r => `<a href="photo.html?id=${encodeURIComponent(r.public_id)}&v=${r.version}"><img loading="lazy" src="${img(r, 'w_600')}" alt="Photo strip"></a>`).join('')
+    : '<p class="empty">No photos yet. They\'ll show up here as people use the booth.</p>';
+  $('tvFoot').textContent = `${list.length} photo strip${list.length === 1 ? '' : 's'} so far · scan the QR at the booth to get yours`;
+}
+
+// slideshow: new arrivals jump the line, otherwise cycle through everything
+let idx = 0, showA = true;
+function next() {
+  if (!list.length) return;
+  let r, isNew = false;
+  if (queue.length) { r = queue.shift(); isNew = true; } else { r = list[idx % list.length]; idx++; }
+  const el = showA ? $('a') : $('b'), other = showA ? $('b') : $('a');
+  el.onload = () => { el.classList.add('on'); other.classList.remove('on'); $('new').style.display = isNew ? 'block' : 'none'; };
+  el.src = img(r, 'w_1600'); showA = !showA;
+}
+load(); setInterval(load, TV ? 15000 : 30000);
+if (TV) { setTimeout(next, 1500); setInterval(next, 8000); }
+}
+</script>
+</body>
+</html>
