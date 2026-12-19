@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Photo Booth">
+<meta name="theme-color" content="#0e1630">
+<title>Christmas Photo Booth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fredoka:wght@500;600&family=Mountains+of+Christmas:wght@700&family=Rye&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1630;--panel:#17224a;--red:#d62839;--gold:#f6c453;--ink:#fff;--muted:#b9c3e6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 "Fredoka",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+input{font:inherit}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen.on{display:flex}
+h1,.fest{font-family:"Mountains of Christmas",cursive;font-weight:700}
+
+/* start */
+#start{align-items:center;justify-content:center;text-align:center}
+#startBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+#start .card{background:rgba(10,16,40,.72);padding:36px 40px;border-radius:28px;max-width:560px;margin:16px;backdrop-filter:blur(6px)}
+#start h1{font-size:clamp(44px,8vw,76px);line-height:1;margin:0 0 12px;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.5)}
+#start p{color:var(--muted);margin:0 0 26px;font-size:19px}
+.big{background:var(--red);padding:18px 44px;border-radius:999px;font-size:24px;font-weight:600;box-shadow:0 6px 0 #8f1622,0 10px 30px rgba(0,0,0,.4)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1622}
+#err{color:#ffb4b4;margin-top:18px;font-size:16px}
+
+/* booth */
+#stage{flex:1;position:relative;display:grid;place-items:center;padding:10px}
+#frame{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#000}
+#frame canvas{position:absolute;inset:0;width:100%;height:100%}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:700 min(40vw,40vh)/1 "Mountains of Christmas",cursive;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.6);pointer-events:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+#flash.go{opacity:1;transition:none}
+#hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 16px;border-radius:999px;font-size:15px;display:none;white-space:nowrap}
+#bar{display:flex;align-items:center;gap:14px;padding:6px 14px 12px}
+#strip{flex:1;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px;scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+.th{flex:none;width:128px;scroll-snap-align:start;background:none;padding:0;text-align:center;font-size:13px;color:var(--muted)}
+.th img,.th .add{display:block;width:128px;height:76px;object-fit:cover;border-radius:12px;border:3px solid transparent;margin-bottom:4px;background:var(--panel)}
+.th .add{display:grid;place-items:center;font-size:34px;color:var(--gold)}
+.th.sel img{border-color:var(--gold)}
+.th.sel{color:#fff}
+#shoot{flex:none;width:92px;height:92px;border-radius:50%;background:var(--red);border:6px solid #fff;box-shadow:0 0 0 4px var(--red),0 8px 30px rgba(0,0,0,.5);display:grid;place-items:center}
+#shoot svg{width:40px;height:40px}
+#shoot:active{transform:scale(.94)}
+.icon{position:absolute;top:calc(env(safe-area-inset-top) + 18px);width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:5}
+.icon svg{width:24px;height:24px}
+#gear{right:calc(env(safe-area-inset-right) + 18px)}
+#flip{right:calc(env(safe-area-inset-right) + 76px)}
+
+/* result */
+#result{background:rgba(8,12,30,.96);align-items:center;justify-content:center;gap:16px;padding:16px}
+#photo{max-width:100%;max-height:calc(100% - 210px);border-radius:16px;box-shadow:0 10px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#result label{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;color:var(--muted)}
+#name{width:min(320px,80vw);padding:12px 16px;border-radius:14px;border:2px solid #34407a;background:#111a3c;color:#fff;font-size:18px}
+#name:focus{outline:none;border-color:var(--gold)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{background:#26346e;padding:14px 26px;border-radius:999px;font-weight:600;font-size:18px}
+.btn.pri{background:var(--red)}
+.note{color:var(--muted);font-size:14px;min-height:1.2em;text-align:center}
+
+/* settings */
+#settings{background:rgba(8,12,30,.97);overflow-y:auto;display:none}
+#settings.on{display:block}
+#settings .wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px 40px}
+#settings h2{font:700 38px/1 "Mountains of Christmas",cursive;margin:6px 0 18px}
+#settings h3{margin:26px 0 8px;font-size:19px;color:var(--gold)}
+.set{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;margin:10px 0}
+.set input[type=range]{width:100%;accent-color:var(--gold);height:32px}
+.set output{text-align:right;color:var(--muted)}
+.tog{display:flex;align-items:center;gap:12px;margin:12px 0}
+.tog input{width:24px;height:24px;accent-color:var(--gold)}
+.txt{width:100%;padding:10px 14px;border-radius:12px;border:2px solid #34407a;background:#111a3c;color:#fff}
+#swatch{display:inline-block;width:28px;height:28px;border-radius:8px;vertical-align:middle;border:2px solid #fff;margin-left:8px}
+#gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+#gal img{width:100%;border-radius:10px;cursor:pointer}
+.tip{color:var(--muted);font-size:15px}
+#close{position:sticky;top:calc(env(safe-area-inset-top) + 10px);float:right}
+</style>
+</head>
+<body>
+<video id="vid" playsinline muted autoplay style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+
+<section id="start" class="screen on">
+  <canvas id="startBg"></canvas>
+  <div class="card">
+    <h1>Christmas Photo Booth</h1>
+    <p>Stand in front of the green screen, pick a place, and smile!</p>
+    <button class="big" id="go">Start the camera</button>
+    <div id="err"></div>
+  </div>
+</section>
+
+<section id="booth" class="screen">
+  <button class="icon" id="flip" aria-label="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5-2.2L15 12M15 9v3h-3M15 15a3 3 0 0 1-5 .2L9 14M9 17v-3h3"/></svg></button>
+  <button class="icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <div id="stage">
+    <div id="frame">
+      <canvas id="gl"></canvas>
+      <canvas id="ov"></canvas>
+      <div id="count"></div>
+      <div id="flash"></div>
+      <div id="hint">Tap on the green screen to set the key color</div>
+    </div>
+  </div>
+  <div id="bar">
+    <div id="strip"></div>
+    <button id="shoot" aria-label="Take photo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+  <input type="file" id="upload" accept="image/*" hidden>
+</section>
+
+<section id="result" class="screen">
+  <img id="photo" alt="Your photo">
+  <label for="name">Add your name to the photo? <input id="name" maxlength="32" placeholder="e.g. The Smith Family" autocomplete="off"></label>
+  <div class="row">
+    <button class="btn pri" id="share">Save / Share</button>
+    <button class="btn" id="retake">Take another</button>
+  </div>
+  <div class="note" id="note"></div>
+</section>
+
+<section id="settings" class="screen">
+  <div class="wrap">
+    <button class="btn" id="close">Done</button>
+    <h2>Booth settings</h2>
+
+    <h3>Green screen</h3>
+    <p class="tip">Easiest fix: tap <b>Pick key color</b>, then tap on the green screen in the preview.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="pick">Pick key color</button><span id="swatch"></span><button class="btn" id="resetKey">Reset</button></div>
+    <div class="set"><span>Sensitivity</span><input type="range" id="sim" min="0.05" max="0.8" step="0.01"><output id="simO"></output></div>
+    <div class="set"><span>Edge softness</span><input type="range" id="smo" min="0.01" max="0.3" step="0.005"><output id="smoO"></output></div>
+    <div class="set"><span>Green glow fix</span><input type="range" id="spl" min="0.01" max="0.5" step="0.01"><output id="splO"></output></div>
+    <p class="tip">Background showing through people? Lower Sensitivity. Green fringe around them? Raise it, or raise Green glow fix. Heads up: green sweaters will turn invisible.</p>
+
+    <h3>Photo banner</h3>
+    <label class="tog"><input type="checkbox" id="bannerOn"> Show banner on photos</label>
+    <div class="set"><span>Banner title</span><input class="txt" id="bTitle" style="grid-column:span 2"></div>
+    <div class="set"><span>Year line</span><input class="txt" id="bYear" style="grid-column:span 2"></div>
+
+    <h3>Camera</h3>
+    <label class="tog"><input type="checkbox" id="mirror"> Mirror the camera (like a selfie)</label>
+    <label class="tog"><input type="checkbox" id="sound"> Countdown beeps</label>
+
+    <h3>Photos taken on this device (<span id="galN">0</span>)</h3>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="shareAll">Share all</button><button class="btn" id="clearAll">Delete all</button></div>
+    <div id="gal"></div>
+
+    <h3>Guests' phones</h3>
+    <p class="tip">Print a QR sign so guests can use this booth on their own phones.</p>
+    <a class="btn" href="sign.html" target="_blank" style="display:inline-block;text-decoration:none">Open printable QR sign</a>
+  </div>
+</section>
+
+<script src="scenes.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEF = { key: [0, 1, 0], sim: 0.4, smo: 0.08, spl: 0.1, mirror: true, sound: true, bannerOn: true, bTitle: 'Merry Christmas', bYear: 'Christmas 2026' };
+let S = { ...DEF };
+try { Object.assign(S, JSON.parse(localStorage.getItem('gsb') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('gsb', JSON.stringify(S)); } catch (e) {} };
+
+const vid = $('vid'), glc = $('gl'), ov = $('ov'), octx = ov.getContext('2d');
+let W = 1280, H = 720, sized = false, scene = SCENES[0], facing = 'user', stream = null, picking = false, busy = false;
+const bgc = document.createElement('canvas'), bctx = bgc.getContext('2d');
+
+// ---------- fonts ----------
+const fontsReady = Promise.race([
+  Promise.all(['700 40px "Mountains of Christmas"', '400 40px "Abril Fatface"', '400 40px Rye', '600 40px Fredoka', '500 40px Fredoka'].map(f => document.fonts.load(f))),
+  new Promise(r => setTimeout(r, 2500)),
+]).catch(() => {});
+
+// ---------- banner ----------
+function banner(c, w, h, name) {
+  if (!S.bannerOn) return;
+  const u = Math.min(w, h), bh = u * 0.16, y = h - bh;
+  const g = c.createLinearGradient(0, y, 0, h); g.addColorStop(0, 'rgba(150,14,32,.88)'); g.addColorStop(1, 'rgba(90,6,18,.95)');
+  c.fillStyle = g; c.fillRect(0, y, w, bh);
+  c.fillStyle = '#f6c453'; c.fillRect(0, y, w, u * 0.006);
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+  const fit = (txt, font, size) => { let s = size; c.font = font(s); while (c.measureText(txt).width > w * 0.92 && s > 8) { s *= 0.92; c.font = font(s); } };
+  const title = S.bTitle || '';
+  const sub = name ? `from ${name}${S.bYear ? ' · ' + S.bYear : ''}` : S.bYear;
+  if (sub) {
+    fit(title, s => `700 ${s}px "Mountains of Christmas", cursive`, bh * 0.52); c.fillText(title, w / 2, y + bh * 0.4);
+    c.fillStyle = '#f6c453'; fit(sub, s => `600 ${s}px Fredoka, sans-serif`, bh * 0.22); c.fillText(sub, w / 2, y + bh * 0.8);
+  } else {
+    fit(title, s => `700 ${s}px "Mountains of Christmas", cursive`, bh * 0.62); c.fillText(title, w / 2, y + bh * 0.52);
+  }
+}
+
+// ---------- WebGL chroma key ----------
+const gl = glc.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false });
+const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0,1);}';
+const FS = `precision mediump float;varying vec2 uv;uniform sampler2D cam,bg;uniform vec3 key;uniform float sim,smo,spl,mir,sepia;
+vec2 cc(vec3 c){return vec2(c.r*-.169+c.g*-.331+c.b*.5+.5,c.r*.5+c.g*-.419+c.b*-.081+.5);}
+void main(){vec2 cu=vec2(mir>.5?1.-uv.x:uv.x,uv.y);vec4 c=texture2D(cam,cu);
+float d=distance(cc(c.rgb),cc(key))-sim;float a=pow(clamp(d/smo,0.,1.),1.5);float s=pow(clamp(d/spl,0.,1.),1.5);
+float l=dot(c.rgb,vec3(.2126,.7152,.0722));vec3 f=mix(vec3(l),c.rgb,s);
+if(sepia>.5){float g=dot(f,vec3(.299,.587,.114));f=mix(f,vec3(g*1.07,g*.88,g*.68),.85);}
+gl_FragColor=vec4(mix(texture2D(bg,uv).rgb,f,a),1.);}`;
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const U = n => gl.getUniformLocation(prog, n);
+const mkTex = unit => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE));
+  [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR)); return t; };
+const camTex = mkTex(0), bgTex = mkTex(1);
+gl.uniform1i(U('cam'), 0); gl.uniform1i(U('bg'), 1);
+gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+function paintScene() {
+  bgc.width = W; bgc.height = H; scene.draw(bctx, W, H);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bgTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bgc);
+  paintOverlay();
+}
+function paintOverlay() {
+  ov.width = W; ov.height = H; octx.clearRect(0, 0, W, H);
+  if (scene.over) scene.over(octx, W, H);
+  banner(octx, W, H, '');
+}
+function layout() {
+  const st = $('stage'); if (!st.clientWidth) return; const aw = st.clientWidth - 20, ah = st.clientHeight - 20, ar = W / H;
+  let fw = aw, fh = aw / ar; if (fh > ah) { fh = ah; fw = ah * ar; }
+  $('frame').style.width = fw + 'px'; $('frame').style.height = fh + 'px';
+}
+addEventListener('resize', layout);
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (vid.readyState < 2 || !vid.videoWidth) return;
+  if (!sized || vid.videoWidth !== W || vid.videoHeight !== H) {
+    sized = true; W = vid.videoWidth; H = vid.videoHeight; glc.width = W; glc.height = H; gl.viewport(0, 0, W, H); paintScene(); layout();
+  }
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, camTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+  gl.uniform3fv(U('key'), S.key); gl.uniform1f(U('sim'), S.sim); gl.uniform1f(U('smo'), S.smo); gl.uniform1f(U('spl'), S.spl);
+  gl.uniform1f(U('mir'), S.mirror ? 1 : 0); gl.uniform1f(U('sepia'), scene.tone === 'sepia' ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// ---------- camera ----------
+async function startCam() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+  vid.srcObject = stream; await vid.play();
+}
+$('go').onclick = async () => {
+  $('err').textContent = '';
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can\'t use the camera here. Open the booth link in Safari or Chrome (it must start with https://).');
+    await startCam();
+    show('booth'); layout(); requestAnimationFrame(frame);
+  } catch (e) {
+    $('err').textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site in your browser settings, then try again.' : (e.message || 'Could not start the camera.');
+  }
+};
+$('flip').onclick = async () => {
+  facing = facing === 'user' ? 'environment' : 'user';
+  S.mirror = facing === 'user'; save(); syncSettings();
+  try { await startCam(); } catch (e) {}
+};
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id === 'booth') layout(); }
+
+// ---------- backdrop strip ----------
+function thumb(sc) {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 216; const x = c.getContext('2d');
+  sc.draw(x, 384, 216); if (sc.over) sc.over(x, 384, 216); return c.toDataURL('image/jpeg', 0.8);
+}
+function buildStrip() {
+  $('strip').innerHTML = SCENES.map((s, i) => `<button class="th${s === scene ? ' sel' : ''}" data-i="${i}"><img src="${s.thumb || (s.thumb = thumb(s))}" alt="">${s.name.replace(/[<&]/g, '')}</button>`).join('')
+    + `<button class="th" id="addBg"><span class="add">+</span>Use a photo</button>`;
+}
+$('strip').onclick = e => {
+  const b = e.target.closest('.th'); if (!b) return;
+  if (b.id === 'addBg') return $('upload').click();
+  scene = SCENES[+b.dataset.i]; paintScene(); buildStrip();
+};
+$('upload').onchange = () => {
+  const f = $('upload').files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const sc = { id: 'custom' + Date.now(), name: 'Your photo', draw(c, w, h) {
+      const s = Math.max(w / img.width, h / img.height); c.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s); } };
+    SCENES.push(sc); scene = sc; paintScene(); buildStrip();
+    $('strip').scrollLeft = $('strip').scrollWidth;
+  };
+  img.src = URL.createObjectURL(f); $('upload').value = '';
+};
+
+// ---------- countdown + capture ----------
+let actx;
+function beep(f, d) {
+  if (!S.sound) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.start(); o.stop(actx.currentTime + d); } catch (e) {}
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let base, shot = null; // base = photo without the name banner
+$('shoot').onclick = async () => {
+  if (busy || !vid.videoWidth) return; busy = true;
+  for (const n of [3, 2, 1]) { $('count').textContent = n; beep(660, 0.15); await wait(1000); }
+  $('count').textContent = ''; beep(1320, 0.3);
+  base = document.createElement('canvas'); base.width = W; base.height = H;
+  const b = base.getContext('2d'); b.drawImage(glc, 0, 0); if (scene.over) scene.over(b, W, H);
+  $('flash').classList.add('go'); requestAnimationFrame(() => requestAnimationFrame(() => $('flash').classList.remove('go')));
+  await wait(350);
+  shot = { id: Date.now(), name: '' }; $('name').value = ''; $('note').textContent = '';
+  await compose(); show('result'); busy = false; poke();
+};
+const out = document.createElement('canvas');
+function compose() {
+  out.width = W; out.height = H; const c = out.getContext('2d');
+  c.drawImage(base, 0, 0); banner(c, out.width, out.height, shot.name);
+  return new Promise(r => out.toBlob(bl => {
+    shot.blob = bl; if (shot.url) URL.revokeObjectURL(shot.url);
+    shot.url = URL.createObjectURL(bl); $('photo').src = shot.url; store(shot); r();
+  }, 'image/jpeg', 0.92));
+}
+let nt;
+$('name').oninput = () => { poke(); clearTimeout(nt); nt = setTimeout(() => { shot.name = $('name').value.trim(); compose(); }, 300); };
+$('name').onkeydown = e => { if (e.key === 'Enter') $('name').blur(); };
+
+async function shareBlob(blobs) {
+  const files = blobs.map((b, i) => new File([b], `christmas-photo-${Date.now()}-${i + 1}.jpg`, { type: 'image/jpeg' }));
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); return true; } catch (e) { if (e.name === 'AbortError') return true; }
+  }
+  files.forEach(f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); });
+  return false;
+}
+$('share').onclick = async () => {
+  poke(); clearTimeout(nt); shot.name = $('name').value.trim(); await compose();
+  const ok = await shareBlob([shot.blob]);
+  $('note').textContent = ok ? 'Tip: choose "Save Image" to put it in your Photos, or AirDrop it to a friend.' : 'If nothing downloaded, press and hold the photo and choose "Save to Photos".';
+};
+$('retake').onclick = () => { clearTimeout(idle); show('booth'); };
+let idle; function poke() { clearTimeout(idle); idle = setTimeout(() => { if ($('result').classList.contains('on')) show('booth'); }, 90000); }
+['pointerdown', 'keydown'].forEach(t => $('result').addEventListener(t, poke));
+
+// ---------- photo storage (stays on this device) ----------
+let db;
+const dbReady = new Promise(res => {
+  try { const r = indexedDB.open('gsb', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' });
+    r.onsuccess = () => { db = r.result; res(); }; r.onerror = () => res(); } catch (e) { res(); }
+});
+async function store(s) { await dbReady; if (!db) return; try { db.transaction('photos', 'readwrite').objectStore('photos').put({ id: s.id, blob: s.blob }); } catch (e) {} }
+async function allPhotos() {
+  await dbReady; if (!db) return [];
+  return new Promise(r => { const q = db.transaction('photos').objectStore('photos').getAll(); q.onsuccess = () => r(q.result.reverse()); q.onerror = () => r([]); });
+}
+let galUrls = [];
+async function renderGallery() {
+  const ps = await allPhotos(); galUrls.forEach(URL.revokeObjectURL);
+  galUrls = ps.map(p => URL.createObjectURL(p.blob)); $('galN').textContent = ps.length;
+  $('gal').innerHTML = galUrls.map((u, i) => `<img src="${u}" data-i="${i}" alt="">`).join('');
+  $('gal').onclick = e => { const i = e.target.dataset.i; if (i != null) shareBlob([ps[i].blob]); };
+  $('shareAll').onclick = () => ps.length && shareBlob(ps.map(p => p.blob));
+  $('clearAll').onclick = () => { if (ps.length && confirm(`Delete all ${ps.length} photos from this device?`)) { db.transaction('photos', 'readwrite').objectStore('photos').clear().onsuccess = renderGallery; } };
+}
+
+// ---------- settings ----------
+const ranges = ['sim', 'smo', 'spl'];
+function syncSettings() {
+  ranges.forEach(k => { $(k).value = S[k]; $(k + 'O').textContent = (+S[k]).toFixed(2); });
+  $('mirror').checked = S.mirror; $('sound').checked = S.sound; $('bannerOn').checked = S.bannerOn;
+  $('bTitle').value = S.bTitle; $('bYear').value = S.bYear;
+  $('swatch').style.background = `rgb(${S.key.map(v => Math.round(v * 255)).join(',')})`;
+}
+ranges.forEach(k => $(k).oninput = () => { S[k] = +$(k).value; $(k + 'O').textContent = S[k].toFixed(2); save(); });
+['mirror', 'sound', 'bannerOn'].forEach(k => $(k).onchange = () => { S[k] = $(k).checked; save(); paintOverlay(); });
+['bTitle', 'bYear'].forEach(k => $(k).oninput = () => { S[k] = $(k).value; save(); paintOverlay(); });
+$('gear').onclick = () => { syncSettings(); renderGallery(); $('settings').classList.add('on'); };
+$('close').onclick = () => $('settings').classList.remove('on');
+$('resetKey').onclick = () => { Object.assign(S, { key: DEF.key, sim: DEF.sim, smo: DEF.smo, spl: DEF.spl }); save(); syncSettings(); };
+$('pick').onclick = () => { $('settings').classList.remove('on'); picking = true; $('hint').style.display = 'block'; };
+const probe = document.createElement('canvas'); probe.width = probe.height = 9;
+$('frame').addEventListener('pointerdown', e => {
+  if (!picking) return;
+  const r = $('frame').getBoundingClientRect();
+  let fx = (e.clientX - r.left) / r.width; const fy = (e.clientY - r.top) / r.height;
+  if (S.mirror) fx = 1 - fx;
+  const p = probe.getContext('2d', { willReadFrequently: true });
+  p.drawImage(vid, fx * W - 12, fy * H - 12, 24, 24, 0, 0, 9, 9);
+  const d = p.getImageData(0, 0, 9, 9).data; let rr = 0, gg = 0, bb = 0;
+  for (let i = 0; i < d.length; i += 4) { rr += d[i]; gg += d[i + 1]; bb += d[i + 2]; }
+  const n = d.length / 4; S.key = [rr / n / 255, gg / n / 255, bb / n / 255];
+  S.sim = Math.min(S.sim, 0.25); save(); picking = false; $('hint').style.display = 'none'; syncSettings();
+});
+
+// ---------- boot ----------
+fontsReady.then(() => {
+  const sb = $('startBg'); sb.width = innerWidth; sb.height = innerHeight;
+  SCENES.find(s => s.id === 'northpole').draw(sb.getContext('2d'), sb.width, sb.height);
+  buildStrip(); paintScene();
+});
+}
+</script>
+</body>
+</html>
