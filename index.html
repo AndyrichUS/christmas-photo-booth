@@ -7,39 +7,47 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Photo Booth">
-<meta name="theme-color" content="#0e1630">
+<meta name="theme-color" content="#0f2a22">
 <title>Christmas Photo Booth</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fredoka:wght@500;600&family=Mountains+of+Christmas:wght@700&family=Rye&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Fredoka:wght@500;600&family=Montserrat:wght@500;600;700&family=Mountains+of+Christmas:wght@700&family=Playfair+Display:ital,wght@1,700&family=Rye&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e1630;--panel:#17224a;--red:#d62839;--gold:#f6c453;--ink:#fff;--muted:#b9c3e6}
+:root{--bg:#0f2a22;--panel:#163a2f;--red:#e63946;--gold:#f2c14e;--ink:#fff;--muted:#bcd3c9}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 "Fredoka",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 Montserrat,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 input{font:inherit}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .screen.on{display:flex}
-h1,.fest{font-family:"Mountains of Christmas",cursive;font-weight:700}
+.title{font:italic 700 clamp(40px,7vw,72px)/1.02 "Playfair Display",Georgia,serif;margin:0;text-shadow:0 3px 18px rgba(0,0,0,.55)}
 
-/* start */
-#start{align-items:center;justify-content:center;text-align:center}
-#startBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
-#start .card{background:rgba(10,16,40,.72);padding:36px 40px;border-radius:28px;max-width:560px;margin:16px;backdrop-filter:blur(6px)}
-#start h1{font-size:clamp(44px,8vw,76px);line-height:1;margin:0 0 12px;color:#fff;text-shadow:0 3px 18px rgba(0,0,0,.5)}
-#start p{color:var(--muted);margin:0 0 26px;font-size:19px}
-.big{background:var(--red);padding:18px 44px;border-radius:999px;font-size:24px;font-weight:600;box-shadow:0 6px 0 #8f1622,0 10px 30px rgba(0,0,0,.4)}
-.big:active{transform:translateY(4px);box-shadow:0 2px 0 #8f1622}
-#err{color:#ffb4b4;margin-top:18px;font-size:16px}
+/* welcome */
+#start{align-items:center;justify-content:center;text-align:center;padding:24px}
+#startBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;filter:brightness(.7)}
+#start .sub{color:#eaf2ee;margin:10px 0 26px;font-size:19px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;width:min(760px,100%)}
+.way{background:rgba(8,20,16,.78);backdrop-filter:blur(6px);border-radius:24px;padding:26px 22px;display:grid;gap:12px;justify-items:center;align-content:center}
+.way h2{margin:0;font-size:22px}
+.way p{margin:0;color:var(--muted);font-size:15px}
+.big{background:var(--red);padding:16px 40px;border-radius:999px;font-size:22px;font-weight:700;box-shadow:0 6px 0 #9b1c26,0 10px 30px rgba(0,0,0,.4)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #9b1c26}
+#qrBox{background:#fff;padding:10px;border-radius:14px;width:170px;height:170px}
+#qrBox svg{width:100%;height:100%;display:block}
+#err{color:#ffb4b4;margin-top:16px;font-size:16px;max-width:600px}
 
 /* booth */
 #stage{flex:1;position:relative;display:grid;place-items:center;padding:10px}
 #frame{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#000}
 #frame canvas{position:absolute;inset:0;width:100%;height:100%}
-#count{position:absolute;inset:0;display:grid;place-items:center;font:700 min(40vw,40vh)/1 "Mountains of Christmas",cursive;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.6);pointer-events:none}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:italic 700 min(36vw,36vh)/1 "Playfair Display",serif;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.6);pointer-events:none}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
 #flash.go{opacity:1;transition:none}
-#hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 16px;border-radius:999px;font-size:15px;display:none;white-space:nowrap}
+.pill{position:absolute;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.62);padding:8px 18px;border-radius:999px;font-size:16px;font-weight:600;white-space:nowrap;pointer-events:none}
+#hint{top:14px;display:none}
+#place{bottom:16px;display:none;font-size:20px}
+#dots{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:none;gap:8px}
+#dots i{width:40px;height:30px;border-radius:5px;border:3px solid #fff;background:rgba(255,255,255,.15) center/cover}
 #bar{display:flex;align-items:center;gap:14px;padding:6px 14px 12px}
 #strip{flex:1;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px;scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
@@ -48,58 +56,80 @@ h1,.fest{font-family:"Mountains of Christmas",cursive;font-weight:700}
 .th .add{display:grid;place-items:center;font-size:34px;color:var(--gold)}
 .th.sel img{border-color:var(--gold)}
 .th.sel{color:#fff}
-#shoot{flex:none;width:92px;height:92px;border-radius:50%;background:var(--red);border:6px solid #fff;box-shadow:0 0 0 4px var(--red),0 8px 30px rgba(0,0,0,.5);display:grid;place-items:center}
-#shoot svg{width:40px;height:40px}
+#shoot{flex:none;width:96px;height:96px;border-radius:50%;background:var(--red);border:6px solid #fff;box-shadow:0 0 0 4px var(--red),0 8px 30px rgba(0,0,0,.5);display:grid;place-items:center;font-weight:700;font-size:15px;line-height:1.1}
 #shoot:active{transform:scale(.94)}
+#shoot:disabled{opacity:.5}
 .icon{position:absolute;top:calc(env(safe-area-inset-top) + 18px);width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:5}
 .icon svg{width:24px;height:24px}
 #gear{right:calc(env(safe-area-inset-right) + 18px)}
 #flip{right:calc(env(safe-area-inset-right) + 76px)}
+#home{left:calc(env(safe-area-inset-left) + 18px)}
 
 /* result */
-#result{background:rgba(8,12,30,.96);align-items:center;justify-content:center;gap:16px;padding:16px}
-#photo{max-width:100%;max-height:calc(100% - 210px);border-radius:16px;box-shadow:0 10px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#result{background:#0b1f19;align-items:center;justify-content:center;gap:14px;padding:16px}
+#photo{max-width:100%;max-height:calc(100% - 230px);border-radius:10px;box-shadow:0 10px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 #result label{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;color:var(--muted)}
-#name{width:min(320px,80vw);padding:12px 16px;border-radius:14px;border:2px solid #34407a;background:#111a3c;color:#fff;font-size:18px}
+#name{width:min(320px,80vw);padding:12px 16px;border-radius:14px;border:2px solid #2d5a4b;background:#10291f;color:#fff;font-size:18px}
 #name:focus{outline:none;border-color:var(--gold)}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.btn{background:#26346e;padding:14px 26px;border-radius:999px;font-weight:600;font-size:18px}
+.btn{background:#24594a;padding:14px 24px;border-radius:999px;font-weight:700;font-size:17px;display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:#fff}
+.btn svg{width:20px;height:20px}
 .btn.pri{background:var(--red)}
 .note{color:var(--muted);font-size:14px;min-height:1.2em;text-align:center}
 
 /* settings */
-#settings{background:rgba(8,12,30,.97);overflow-y:auto;display:none}
+#settings{background:rgba(8,20,16,.97);overflow-y:auto;display:none}
 #settings.on{display:block}
 #settings .wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px 40px}
-#settings h2{font:700 38px/1 "Mountains of Christmas",cursive;margin:6px 0 18px}
-#settings h3{margin:26px 0 8px;font-size:19px;color:var(--gold)}
+#settings h2{font:italic 700 36px/1 "Playfair Display",serif;margin:6px 0 18px}
+#settings h3{margin:26px 0 8px;font-size:18px;color:var(--gold)}
 .set{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;margin:10px 0}
 .set input[type=range]{width:100%;accent-color:var(--gold);height:32px}
 .set output{text-align:right;color:var(--muted)}
 .tog{display:flex;align-items:center;gap:12px;margin:12px 0}
 .tog input{width:24px;height:24px;accent-color:var(--gold)}
-.txt{width:100%;padding:10px 14px;border-radius:12px;border:2px solid #34407a;background:#111a3c;color:#fff}
-#swatch{display:inline-block;width:28px;height:28px;border-radius:8px;vertical-align:middle;border:2px solid #fff;margin-left:8px}
+.txt{width:100%;padding:10px 14px;border-radius:12px;border:2px solid #2d5a4b;background:#10291f;color:#fff}
+#swatch{display:inline-block;width:28px;height:28px;border-radius:8px;vertical-align:middle;border:2px solid #fff}
 #gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
-#gal img{width:100%;border-radius:10px;cursor:pointer}
+#gal img{width:100%;border-radius:8px;cursor:pointer}
 .tip{color:var(--muted);font-size:15px}
 #close{position:sticky;top:calc(env(safe-area-inset-top) + 10px);float:right}
+
+#printArea{display:none}
+@media print{
+  @page{margin:0}
+  body{background:#fff;overflow:visible}
+  .screen,#settings,video{display:none!important}
+  #printArea{display:flex;align-items:center;justify-content:center;height:100vh}
+  #printArea img{max-width:100%;max-height:100vh}
+}
 </style>
 </head>
 <body>
 <video id="vid" playsinline muted autoplay style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+<div id="printArea"><img id="printImg" alt=""></div>
 
 <section id="start" class="screen on">
   <canvas id="startBg"></canvas>
-  <div class="card">
-    <h1>Christmas Photo Booth</h1>
-    <p>Stand in front of the green screen, pick a place, and smile!</p>
-    <button class="big" id="go">Start the camera</button>
-    <div id="err"></div>
+  <h1 class="title">Christmas Photo Booth</h1>
+  <p class="sub">Four photos, four places around the world. Strike a pose!</p>
+  <div class="ways">
+    <div class="way">
+      <h2 id="wayTitle">Use this iPad</h2>
+      <p>Stand in front of the green screen, about 6 feet back.</p>
+      <button class="big" id="go">Tap to start</button>
+    </div>
+    <div class="way" id="wayPhone">
+      <h2>Use your own phone</h2>
+      <div id="qrBox"></div>
+      <p>Point your phone's camera at the code.</p>
+    </div>
   </div>
+  <div id="err"></div>
 </section>
 
 <section id="booth" class="screen">
+  <button class="icon" id="home" aria-label="Back to start"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
   <button class="icon" id="flip" aria-label="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13a3 3 0 0 1 5-2.2L15 12M15 9v3h-3M15 15a3 3 0 0 1-5 .2L9 14M9 17v-3h3"/></svg></button>
   <button class="icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <div id="stage">
@@ -108,22 +138,26 @@ h1,.fest{font-family:"Mountains of Christmas",cursive;font-weight:700}
       <canvas id="ov"></canvas>
       <div id="count"></div>
       <div id="flash"></div>
-      <div id="hint">Tap on the green screen to set the key color</div>
+      <div class="pill" id="hint"></div>
+      <div id="dots"><i></i><i></i><i></i><i></i></div>
+      <div class="pill" id="place"></div>
     </div>
   </div>
   <div id="bar">
     <div id="strip"></div>
-    <button id="shoot" aria-label="Take photo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    <button id="shoot" aria-label="Take 4 photos">Take 4<br>photos</button>
   </div>
   <input type="file" id="upload" accept="image/*" hidden>
 </section>
 
 <section id="result" class="screen">
-  <img id="photo" alt="Your photo">
-  <label for="name">Add your name to the photo? <input id="name" maxlength="32" placeholder="e.g. The Smith Family" autocomplete="off"></label>
+  <img id="photo" alt="Your photo strip">
+  <label for="name">Add your family name: <input id="name" maxlength="32" placeholder="e.g. The Smith Family" autocomplete="off"></label>
   <div class="row">
-    <button class="btn pri" id="share">Save / Share</button>
-    <button class="btn" id="retake">Take another</button>
+    <button class="btn pri" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg>Text / AirDrop</button>
+    <button class="btn" id="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Print</button>
+    <button class="btn" id="saveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Save</button>
+    <button class="btn" id="retake">Start over</button>
   </div>
   <div class="note" id="note"></div>
 </section>
@@ -133,77 +167,70 @@ h1,.fest{font-family:"Mountains of Christmas",cursive;font-weight:700}
     <button class="btn" id="close">Done</button>
     <h2>Booth settings</h2>
 
+    <h3>Framing</h3>
+    <p class="tip">Zooms in so only the green screen area is used, which hides the walls and stands. Run it with nobody in front of the screen.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn pri" id="autoFrame">Auto-frame to green screen</button><button class="btn" id="resetFrame">Show full camera</button></div>
+    <p class="note" id="frameNote" style="text-align:left"></p>
+
     <h3>Green screen</h3>
-    <p class="tip">Easiest fix: tap <b>Pick key color</b>, then tap on the green screen in the preview.</p>
-    <div class="row" style="justify-content:flex-start"><button class="btn" id="pick">Pick key color</button><span id="swatch"></span><button class="btn" id="resetKey">Reset</button></div>
+    <p class="tip">Tap <b>Pick key color</b>, then tap on the green screen in the preview.</p>
+    <div class="row" style="justify-content:flex-start;align-items:center"><button class="btn" id="pick">Pick key color</button><span id="swatch"></span><button class="btn" id="resetKey">Reset</button></div>
     <div class="set"><span>Sensitivity</span><input type="range" id="sim" min="0.05" max="0.8" step="0.01"><output id="simO"></output></div>
     <div class="set"><span>Edge softness</span><input type="range" id="smo" min="0.01" max="0.3" step="0.005"><output id="smoO"></output></div>
     <div class="set"><span>Green glow fix</span><input type="range" id="spl" min="0.01" max="0.5" step="0.01"><output id="splO"></output></div>
-    <p class="tip">Background showing through people? Lower Sensitivity. Green fringe around them? Raise it, or raise Green glow fix. Heads up: green sweaters will turn invisible.</p>
+    <p class="tip">Background showing through people? Lower Sensitivity. Green fringe? Raise it, or raise Green glow fix.</p>
 
-    <h3>Photo banner</h3>
-    <label class="tog"><input type="checkbox" id="bannerOn"> Show banner on photos</label>
-    <div class="set"><span>Banner title</span><input class="txt" id="bTitle" style="grid-column:span 2"></div>
-    <div class="set"><span>Year line</span><input class="txt" id="bYear" style="grid-column:span 2"></div>
+    <h3>Photo strip text</h3>
+    <div class="set"><span>Title</span><input class="txt" id="bTitle" style="grid-column:span 2"></div>
+    <div class="set"><span>Greeting</span><input class="txt" id="bGreet" style="grid-column:span 2"></div>
 
     <h3>Camera</h3>
     <label class="tog"><input type="checkbox" id="mirror"> Mirror the camera (like a selfie)</label>
     <label class="tog"><input type="checkbox" id="sound"> Countdown beeps</label>
 
-    <h3>Photos taken on this device (<span id="galN">0</span>)</h3>
+    <h3>Photo strips taken on this device (<span id="galN">0</span>)</h3>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="shareAll">Share all</button><button class="btn" id="clearAll">Delete all</button></div>
     <div id="gal"></div>
 
-    <h3>Guests' phones</h3>
-    <p class="tip">Print a QR sign so guests can use this booth on their own phones.</p>
-    <a class="btn" href="sign.html" target="_blank" style="display:inline-block;text-decoration:none">Open printable QR sign</a>
+    <h3>QR sign for the wall</h3>
+    <a class="btn" href="sign.html" target="_blank">Open printable QR sign</a>
   </div>
 </section>
 
+<script src="lib/qrcode.js"></script>
 <script src="scenes.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const DEF = { key: [0, 1, 0], sim: 0.4, smo: 0.08, spl: 0.1, mirror: true, sound: true, bannerOn: true, bTitle: 'Merry Christmas', bYear: 'Christmas 2026' };
+const PHONE = new URLSearchParams(location.search).has('phone');
+const BOOTH_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+const DEF = { key: [0, 1, 0], sim: 0.4, smo: 0.08, spl: 0.1, mirror: true, sound: true, bTitle: 'Christmas 2026', bGreet: 'Merry Christmas', crop: null };
+const SKEY = PHONE ? 'gsb-phone' : 'gsb2';
 let S = { ...DEF };
-try { Object.assign(S, JSON.parse(localStorage.getItem('gsb') || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem('gsb', JSON.stringify(S)); } catch (e) {} };
+try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 
 const vid = $('vid'), glc = $('gl'), ov = $('ov'), octx = ov.getContext('2d');
-let W = 1280, H = 720, sized = false, scene = SCENES[0], facing = 'user', stream = null, picking = false, busy = false;
+let W = 0, H = 0, sizeKey = '', scene = SCENES[0], facing = 'user', stream = null, picking = false, busy = false, running = false;
 const bgc = document.createElement('canvas'), bctx = bgc.getContext('2d');
+
+// ---------- QR ----------
+function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ scalable: true, margin: 2 }); }
+if (PHONE) { $('wayPhone').remove(); $('wayTitle').textContent = 'Ready?'; }
+else $('qrBox').innerHTML = qrSvg(BOOTH_URL + '?phone');
 
 // ---------- fonts ----------
 const fontsReady = Promise.race([
-  Promise.all(['700 40px "Mountains of Christmas"', '400 40px "Abril Fatface"', '400 40px Rye', '600 40px Fredoka', '500 40px Fredoka'].map(f => document.fonts.load(f))),
+  Promise.all(['700 40px "Mountains of Christmas"', '400 40px "Abril Fatface"', '400 40px Rye', '600 40px Fredoka', 'italic 700 40px "Playfair Display"', '600 40px Montserrat', '500 40px Montserrat'].map(f => document.fonts.load(f))),
   new Promise(r => setTimeout(r, 2500)),
 ]).catch(() => {});
-
-// ---------- banner ----------
-function banner(c, w, h, name) {
-  if (!S.bannerOn) return;
-  const u = Math.min(w, h), bh = u * 0.16, y = h - bh;
-  const g = c.createLinearGradient(0, y, 0, h); g.addColorStop(0, 'rgba(150,14,32,.88)'); g.addColorStop(1, 'rgba(90,6,18,.95)');
-  c.fillStyle = g; c.fillRect(0, y, w, bh);
-  c.fillStyle = '#f6c453'; c.fillRect(0, y, w, u * 0.006);
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
-  const fit = (txt, font, size) => { let s = size; c.font = font(s); while (c.measureText(txt).width > w * 0.92 && s > 8) { s *= 0.92; c.font = font(s); } };
-  const title = S.bTitle || '';
-  const sub = name ? `from ${name}${S.bYear ? ' · ' + S.bYear : ''}` : S.bYear;
-  if (sub) {
-    fit(title, s => `700 ${s}px "Mountains of Christmas", cursive`, bh * 0.52); c.fillText(title, w / 2, y + bh * 0.4);
-    c.fillStyle = '#f6c453'; fit(sub, s => `600 ${s}px Fredoka, sans-serif`, bh * 0.22); c.fillText(sub, w / 2, y + bh * 0.8);
-  } else {
-    fit(title, s => `700 ${s}px "Mountains of Christmas", cursive`, bh * 0.62); c.fillText(title, w / 2, y + bh * 0.52);
-  }
-}
 
 // ---------- WebGL chroma key ----------
 const gl = glc.getContext('webgl', { preserveDrawingBuffer: true, premultipliedAlpha: false });
 const VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0,1);}';
-const FS = `precision mediump float;varying vec2 uv;uniform sampler2D cam,bg;uniform vec3 key;uniform float sim,smo,spl,mir,sepia;
+const FS = `precision mediump float;varying vec2 uv;uniform sampler2D cam,bg;uniform vec3 key;uniform vec4 crop;uniform float sim,smo,spl,mir,sepia;
 vec2 cc(vec3 c){return vec2(c.r*-.169+c.g*-.331+c.b*.5+.5,c.r*.5+c.g*-.419+c.b*-.081+.5);}
-void main(){vec2 cu=vec2(mir>.5?1.-uv.x:uv.x,uv.y);vec4 c=texture2D(cam,cu);
+void main(){float ox=mir>.5?1.-uv.x:uv.x;vec2 cu=vec2(crop.x+ox*crop.z,1.-(crop.y+(1.-uv.y)*crop.w));vec4 c=texture2D(cam,cu);
 float d=distance(cc(c.rgb),cc(key))-sim;float a=pow(clamp(d/smo,0.,1.),1.5);float s=pow(clamp(d/spl,0.,1.),1.5);
 float l=dot(c.rgb,vec3(.2126,.7152,.0722));vec3 f=mix(vec3(l),c.rgb,s);
 if(sepia>.5){float g=dot(f,vec3(.299,.587,.114));f=mix(f,vec3(g*1.07,g*.88,g*.68),.85);}
@@ -222,36 +249,67 @@ const camTex = mkTex(0), bgTex = mkTex(1);
 gl.uniform1i(U('cam'), 0); gl.uniform1i(U('bg'), 1);
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
+const crop = () => S.crop || [0, 0, 1, 1];
 function paintScene() {
   bgc.width = W; bgc.height = H; scene.draw(bctx, W, H);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bgTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bgc);
-  paintOverlay();
-}
-function paintOverlay() {
   ov.width = W; ov.height = H; octx.clearRect(0, 0, W, H);
   if (scene.over) scene.over(octx, W, H);
-  banner(octx, W, H, '');
 }
 function layout() {
-  const st = $('stage'); if (!st.clientWidth) return; const aw = st.clientWidth - 20, ah = st.clientHeight - 20, ar = W / H;
+  const st = $('stage'); if (!st.clientWidth || !W) return;
+  const aw = st.clientWidth - 20, ah = st.clientHeight - 20, ar = W / H;
   let fw = aw, fh = aw / ar; if (fh > ah) { fh = ah; fw = ah * ar; }
   $('frame').style.width = fw + 'px'; $('frame').style.height = fh + 'px';
 }
 addEventListener('resize', layout);
-
+// Output size follows the cropped camera area, scaled up so photos stay sharp.
+function resize() {
+  const [, , cw, ch] = crop(), pw = vid.videoWidth * cw, ph = vid.videoHeight * ch, k = Math.max(1, 1400 / Math.max(pw, ph));
+  W = Math.round(pw * k); H = Math.round(ph * k); glc.width = W; glc.height = H; gl.viewport(0, 0, W, H);
+  sizeKey = vid.videoWidth + 'x' + vid.videoHeight + crop().join(); paintScene(); layout();
+}
 function frame() {
   requestAnimationFrame(frame);
   if (vid.readyState < 2 || !vid.videoWidth) return;
-  if (!sized || vid.videoWidth !== W || vid.videoHeight !== H) {
-    sized = true; W = vid.videoWidth; H = vid.videoHeight; glc.width = W; glc.height = H; gl.viewport(0, 0, W, H); paintScene(); layout();
-  }
+  if (sizeKey !== vid.videoWidth + 'x' + vid.videoHeight + crop().join()) resize();
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, camTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
   gl.uniform3fv(U('key'), S.key); gl.uniform1f(U('sim'), S.sim); gl.uniform1f(U('smo'), S.smo); gl.uniform1f(U('spl'), S.spl);
+  gl.uniform4fv(U('crop'), crop());
   gl.uniform1f(U('mir'), S.mirror ? 1 : 0); gl.uniform1f(U('sepia'), scene.tone === 'sepia' ? 1 : 0);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
+
+// ---------- auto-frame: find the green screen and crop to it ----------
+const probe = document.createElement('canvas');
+const pctx = probe.getContext('2d', { willReadFrequently: true });
+const neutralDist = () => { const k = chroma(...S.key); return Math.hypot(k[0] - 0.5, k[1] - 0.5); };
+const chroma = (r, g, b) => [r * -0.169 + g * -0.331 + b * 0.5 + 0.5, r * 0.5 + g * -0.419 + b * -0.081 + 0.5];
+function autoFrame() {
+  const vw = vid.videoWidth, vh = vid.videoHeight; if (!vw) return 'Camera not ready yet.';
+  const sw = 160, shh = Math.round(160 * vh / vw); probe.width = sw; probe.height = shh;
+  pctx.drawImage(vid, 0, 0, sw, shh); const d = pctx.getImageData(0, 0, sw, shh).data;
+  const k = chroma(...S.key), thr = Math.min(S.sim + 0.03, 0.75 * neutralDist());
+  const g = new Uint8Array(sw * shh);
+  for (let i = 0; i < sw * shh; i++) { const c = chroma(d[i * 4] / 255, d[i * 4 + 1] / 255, d[i * 4 + 2] / 255); g[i] = Math.hypot(c[0] - k[0], c[1] - k[1]) < thr ? 1 : 0; }
+  const run = (n, test) => { let best = [0, -1], s = -1; for (let i = 0; i <= n; i++) { if (i < n && test(i)) { if (s < 0) s = i; } else if (s >= 0) { if (i - s > best[1] - best[0] + 1) best = [s, i - 1]; s = -1; } } return best; };
+  const cols = run(sw, x => { let n = 0; for (let y = 0; y < shh; y++) n += g[y * sw + x]; return n > shh * 0.08; });
+  if (cols[1] - cols[0] < sw * 0.15) return 'Could not find the green screen. Tap "Pick key color" first, then try again.';
+  const rows = run(shh, y => { let n = 0; for (let x = cols[0]; x <= cols[1]; x++) n += g[y * sw + x]; return n > (cols[1] - cols[0]) * 0.12; });
+  const inset = 0.015;
+  let x0 = cols[0] / sw + inset, x1 = (cols[1] + 1) / sw - inset, y0 = rows[0] / shh + inset, y1 = (rows[1] + 1) / shh - inset;
+  // keep the shape between portrait 3:4 and wide 16:9
+  let ar = (x1 - x0) * vw / ((y1 - y0) * vh);
+  if (ar > 16 / 9) { const nw = (y1 - y0) * vh * 16 / 9 / vw, cx = (x0 + x1) / 2; x0 = cx - nw / 2; x1 = cx + nw / 2; }
+  if (ar < 3 / 4) { const nh = (x1 - x0) * vw * 4 / 3 / vh; y1 = y0 + nh; }
+  if (x1 - x0 > 0.92 && y1 - y0 > 0.92) { S.crop = null; save(); return 'The green screen already fills the camera, so no crop is needed.'; }
+  S.crop = [x0, y0, x1 - x0, y1 - y0].map(v => +v.toFixed(4)); save();
+  return `Framed to the green screen (${Math.round((x1 - x0) * 100)}% × ${Math.round((y1 - y0) * 100)}% of the camera view).`;
+}
+$('autoFrame').onclick = () => { $('frameNote').textContent = autoFrame(); };
+$('resetFrame').onclick = () => { S.crop = null; save(); $('frameNote').textContent = 'Showing the full camera view.'; };
 
 // ---------- camera ----------
 async function startCam() {
@@ -259,22 +317,25 @@ async function startCam() {
   stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } } });
   vid.srcObject = stream; await vid.play();
 }
+function hint(t, ms) { $('hint').textContent = t; $('hint').style.display = t ? 'block' : 'none'; if (ms) setTimeout(() => { if ($('hint').textContent === t) hint(''); }, ms); }
 $('go').onclick = async () => {
   $('err').textContent = '';
   try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can\'t use the camera here. Open the booth link in Safari or Chrome (it must start with https://).');
-    await startCam();
-    show('booth'); layout(); requestAnimationFrame(frame);
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can\'t use the camera here. Open the booth link in Safari or Chrome.');
+    if (!stream) await startCam();
+    show('booth');
+    if (!running) { running = true; requestAnimationFrame(frame); }
+    hint('Pick a place below, then tap the red button', 6000);
   } catch (e) {
     $('err').textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this site in your browser settings, then try again.' : (e.message || 'Could not start the camera.');
   }
 };
+$('home').onclick = () => show('start');
 $('flip').onclick = async () => {
   facing = facing === 'user' ? 'environment' : 'user';
   S.mirror = facing === 'user'; save(); syncSettings();
   try { await startCam(); } catch (e) {}
 };
-
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id === 'booth') layout(); }
 
 // ---------- backdrop strip ----------
@@ -282,14 +343,17 @@ function thumb(sc) {
   const c = document.createElement('canvas'); c.width = 384; c.height = 216; const x = c.getContext('2d');
   sc.draw(x, 384, 216); if (sc.over) sc.over(x, 384, 216); return c.toDataURL('image/jpeg', 0.8);
 }
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 function buildStrip() {
-  $('strip').innerHTML = SCENES.map((s, i) => `<button class="th${s === scene ? ' sel' : ''}" data-i="${i}"><img src="${s.thumb || (s.thumb = thumb(s))}" alt="">${s.name.replace(/[<&]/g, '')}</button>`).join('')
+  $('strip').innerHTML = SCENES.map((s, i) => `<button class="th${s === scene ? ' sel' : ''}" data-i="${i}"><img src="${s.thumb || (s.thumb = thumb(s))}" alt="">${esc(s.name)}</button>`).join('')
     + `<button class="th" id="addBg"><span class="add">+</span>Use a photo</button>`;
 }
+function setScene(sc) { scene = sc; if (W) paintScene(); buildStrip(); }
 $('strip').onclick = e => {
+  if (busy) return;
   const b = e.target.closest('.th'); if (!b) return;
   if (b.id === 'addBg') return $('upload').click();
-  scene = SCENES[+b.dataset.i]; paintScene(); buildStrip();
+  setScene(SCENES[+b.dataset.i]);
 };
 $('upload').onchange = () => {
   const f = $('upload').files[0]; if (!f) return;
@@ -297,13 +361,12 @@ $('upload').onchange = () => {
   img.onload = () => {
     const sc = { id: 'custom' + Date.now(), name: 'Your photo', draw(c, w, h) {
       const s = Math.max(w / img.width, h / img.height); c.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s); } };
-    SCENES.push(sc); scene = sc; paintScene(); buildStrip();
-    $('strip').scrollLeft = $('strip').scrollWidth;
+    SCENES.push(sc); setScene(sc); $('strip').scrollLeft = $('strip').scrollWidth;
   };
   img.src = URL.createObjectURL(f); $('upload').value = '';
 };
 
-// ---------- countdown + capture ----------
+// ---------- 4-shot sequence ----------
 let actx;
 function beep(f, d) {
   if (!S.sound) return;
@@ -312,33 +375,70 @@ function beep(f, d) {
     o.start(); o.stop(actx.currentTime + d); } catch (e) {}
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let base, shot = null; // base = photo without the name banner
+function pickScenes(first) {
+  const rest = SCENES.filter(s => s !== first).sort(() => Math.random() - 0.5);
+  return [first, ...rest].slice(0, 4);
+}
+let shots = [], cur = null;
 $('shoot').onclick = async () => {
-  if (busy || !vid.videoWidth) return; busy = true;
-  for (const n of [3, 2, 1]) { $('count').textContent = n; beep(660, 0.15); await wait(1000); }
-  $('count').textContent = ''; beep(1320, 0.3);
-  base = document.createElement('canvas'); base.width = W; base.height = H;
-  const b = base.getContext('2d'); b.drawImage(glc, 0, 0); if (scene.over) scene.over(b, W, H);
-  $('flash').classList.add('go'); requestAnimationFrame(() => requestAnimationFrame(() => $('flash').classList.remove('go')));
-  await wait(350);
-  shot = { id: Date.now(), name: '' }; $('name').value = ''; $('note').textContent = '';
-  await compose(); show('result'); busy = false; poke();
+  if (busy || !vid.videoWidth) return; busy = true; $('shoot').disabled = true; hint('');
+  const seq = pickScenes(scene); shots = [];
+  const dots = [...$('dots').children]; dots.forEach(d => d.style.backgroundImage = ''); $('dots').style.display = 'flex';
+  for (let i = 0; i < 4; i++) {
+    setScene(seq[i]);
+    $('place').textContent = (i ? 'Next stop: ' : '') + seq[i].name; $('place').style.display = 'block';
+    for (const n of [3, 2, 1]) { $('count').textContent = n; beep(660, 0.15); await wait(i === 0 && n === 3 ? 1200 : 900); }
+    $('count').textContent = ''; beep(1320, 0.25);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.drawImage(glc, 0, 0); if (seq[i].over) seq[i].over(x, W, H);
+    shots.push(c);
+    $('flash').classList.add('go'); requestAnimationFrame(() => requestAnimationFrame(() => $('flash').classList.remove('go')));
+    dots[i].style.backgroundImage = `url(${c.toDataURL('image/jpeg', 0.5)})`;
+    await wait(700);
+  }
+  $('place').style.display = 'none'; $('dots').style.display = 'none';
+  cur = { id: Date.now(), name: '' }; $('name').value = ''; $('note').textContent = '';
+  await compose(); show('result'); busy = false; $('shoot').disabled = false; poke();
 };
+
+// ---------- the 2x2 quad ----------
 const out = document.createElement('canvas');
+function drawQuad(c, name) {
+  const cw = 900, chh = Math.round(cw * H / W), pad = 48, gap = 24, head = name ? 345 : 265;
+  const w = cw * 2 + gap + pad * 2, h = head + chh * 2 + gap + pad + 70;
+  c.canvas.width = w; c.canvas.height = h;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, w, h);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const fit = (txt, font, size, max) => { let s = size; c.font = font(s); while (c.measureText(txt).width > max && s > 10) { s *= 0.94; c.font = font(s); } };
+  c.fillStyle = '#a4161a'; fit(S.bTitle, s => `italic 700 ${s}px "Playfair Display", Georgia, serif`, 120, w - pad * 2); c.fillText(S.bTitle, w / 2, pad + 110);
+  let y = pad + 110;
+  if (name) {
+    const t = name.toUpperCase();
+    c.fillStyle = '#1a1a1a'; fit(t, s => `700 ${s}px Montserrat, sans-serif`, 50, w - pad * 2);
+    try { c.letterSpacing = '10px'; } catch (e) {}
+    c.fillText(t, w / 2, y += 80); try { c.letterSpacing = '0px'; } catch (e) {}
+  }
+  c.fillStyle = '#5b5b5b'; c.font = '500 34px Montserrat, sans-serif'; c.fillText(S.bGreet, w / 2, y += 58);
+  shots.forEach((s, i) => {
+    const x = pad + (i % 2) * (cw + gap), yy = head + Math.floor(i / 2) * (chh + gap);
+    c.drawImage(s, x, yy, cw, chh);
+  });
+  c.fillStyle = '#9a9a9a'; c.font = '500 26px Montserrat, sans-serif'; c.fillText('★  ' + new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) + '  ★', w / 2, h - 30);
+}
 function compose() {
-  out.width = W; out.height = H; const c = out.getContext('2d');
-  c.drawImage(base, 0, 0); banner(c, out.width, out.height, shot.name);
+  drawQuad(out.getContext('2d'), cur.name);
   return new Promise(r => out.toBlob(bl => {
-    shot.blob = bl; if (shot.url) URL.revokeObjectURL(shot.url);
-    shot.url = URL.createObjectURL(bl); $('photo').src = shot.url; store(shot); r();
-  }, 'image/jpeg', 0.92));
+    cur.blob = bl; if (cur.url) URL.revokeObjectURL(cur.url);
+    cur.url = URL.createObjectURL(bl); $('photo').src = cur.url; $('printImg').src = cur.url; store(cur); r();
+  }, 'image/jpeg', 0.9));
 }
 let nt;
-$('name').oninput = () => { poke(); clearTimeout(nt); nt = setTimeout(() => { shot.name = $('name').value.trim(); compose(); }, 300); };
+$('name').oninput = () => { poke(); clearTimeout(nt); nt = setTimeout(() => { cur.name = $('name').value.trim(); compose(); }, 300); };
 $('name').onkeydown = e => { if (e.key === 'Enter') $('name').blur(); };
+async function latest() { poke(); clearTimeout(nt); if (cur.name !== $('name').value.trim()) { cur.name = $('name').value.trim(); await compose(); } }
 
 async function shareBlob(blobs) {
-  const files = blobs.map((b, i) => new File([b], `christmas-photo-${Date.now()}-${i + 1}.jpg`, { type: 'image/jpeg' }));
+  const files = blobs.map((b, i) => new File([b], `christmas-2026-${Date.now()}-${i + 1}.jpg`, { type: 'image/jpeg' }));
   if (navigator.canShare && navigator.canShare({ files })) {
     try { await navigator.share({ files }); return true; } catch (e) { if (e.name === 'AbortError') return true; }
   }
@@ -346,12 +446,16 @@ async function shareBlob(blobs) {
   return false;
 }
 $('share').onclick = async () => {
-  poke(); clearTimeout(nt); shot.name = $('name').value.trim(); await compose();
-  const ok = await shareBlob([shot.blob]);
-  $('note').textContent = ok ? 'Tip: choose "Save Image" to put it in your Photos, or AirDrop it to a friend.' : 'If nothing downloaded, press and hold the photo and choose "Save to Photos".';
+  await latest(); const ok = await shareBlob([cur.blob]);
+  $('note').textContent = ok ? 'Pick Messages to text it, or AirDrop to send it to a phone nearby.' : 'If nothing happened, press and hold the photo and choose Save or Share.';
 };
+$('saveBtn').onclick = async () => {
+  await latest(); const ok = await shareBlob([cur.blob]);
+  $('note').textContent = ok ? 'Choose "Save Image" to put it in Photos.' : 'Saved to your downloads.';
+};
+$('print').onclick = async () => { await latest(); setTimeout(() => print(), 150); };
 $('retake').onclick = () => { clearTimeout(idle); show('booth'); };
-let idle; function poke() { clearTimeout(idle); idle = setTimeout(() => { if ($('result').classList.contains('on')) show('booth'); }, 90000); }
+let idle; function poke() { clearTimeout(idle); idle = setTimeout(() => { if ($('result').classList.contains('on')) show(PHONE ? 'booth' : 'start'); }, 120000); }
 ['pointerdown', 'keydown'].forEach(t => $('result').addEventListener(t, poke));
 
 // ---------- photo storage (stays on this device) ----------
@@ -372,43 +476,43 @@ async function renderGallery() {
   $('gal').innerHTML = galUrls.map((u, i) => `<img src="${u}" data-i="${i}" alt="">`).join('');
   $('gal').onclick = e => { const i = e.target.dataset.i; if (i != null) shareBlob([ps[i].blob]); };
   $('shareAll').onclick = () => ps.length && shareBlob(ps.map(p => p.blob));
-  $('clearAll').onclick = () => { if (ps.length && confirm(`Delete all ${ps.length} photos from this device?`)) { db.transaction('photos', 'readwrite').objectStore('photos').clear().onsuccess = renderGallery; } };
+  $('clearAll').onclick = () => { if (ps.length && confirm(`Delete all ${ps.length} photo strips from this device?`)) { db.transaction('photos', 'readwrite').objectStore('photos').clear().onsuccess = renderGallery; } };
 }
 
 // ---------- settings ----------
 const ranges = ['sim', 'smo', 'spl'];
 function syncSettings() {
   ranges.forEach(k => { $(k).value = S[k]; $(k + 'O').textContent = (+S[k]).toFixed(2); });
-  $('mirror').checked = S.mirror; $('sound').checked = S.sound; $('bannerOn').checked = S.bannerOn;
-  $('bTitle').value = S.bTitle; $('bYear').value = S.bYear;
+  $('mirror').checked = S.mirror; $('sound').checked = S.sound;
+  $('bTitle').value = S.bTitle; $('bGreet').value = S.bGreet;
   $('swatch').style.background = `rgb(${S.key.map(v => Math.round(v * 255)).join(',')})`;
 }
 ranges.forEach(k => $(k).oninput = () => { S[k] = +$(k).value; $(k + 'O').textContent = S[k].toFixed(2); save(); });
-['mirror', 'sound', 'bannerOn'].forEach(k => $(k).onchange = () => { S[k] = $(k).checked; save(); paintOverlay(); });
-['bTitle', 'bYear'].forEach(k => $(k).oninput = () => { S[k] = $(k).value; save(); paintOverlay(); });
-$('gear').onclick = () => { syncSettings(); renderGallery(); $('settings').classList.add('on'); };
+['mirror', 'sound'].forEach(k => $(k).onchange = () => { S[k] = $(k).checked; save(); });
+['bTitle', 'bGreet'].forEach(k => $(k).oninput = () => { S[k] = $(k).value; save(); });
+$('gear').onclick = () => { syncSettings(); renderGallery(); $('frameNote').textContent = ''; $('settings').classList.add('on'); };
 $('close').onclick = () => $('settings').classList.remove('on');
 $('resetKey').onclick = () => { Object.assign(S, { key: DEF.key, sim: DEF.sim, smo: DEF.smo, spl: DEF.spl }); save(); syncSettings(); };
-$('pick').onclick = () => { $('settings').classList.remove('on'); picking = true; $('hint').style.display = 'block'; };
-const probe = document.createElement('canvas'); probe.width = probe.height = 9;
+$('pick').onclick = () => { $('settings').classList.remove('on'); picking = true; hint('Tap on the green screen to set the key color'); };
 $('frame').addEventListener('pointerdown', e => {
   if (!picking) return;
-  const r = $('frame').getBoundingClientRect();
+  const r = $('frame').getBoundingClientRect(), [cx, cy, cw, ch] = crop();
   let fx = (e.clientX - r.left) / r.width; const fy = (e.clientY - r.top) / r.height;
   if (S.mirror) fx = 1 - fx;
-  const p = probe.getContext('2d', { willReadFrequently: true });
-  p.drawImage(vid, fx * W - 12, fy * H - 12, 24, 24, 0, 0, 9, 9);
-  const d = p.getImageData(0, 0, 9, 9).data; let rr = 0, gg = 0, bb = 0;
+  const vx = (cx + fx * cw) * vid.videoWidth, vy = (cy + fy * ch) * vid.videoHeight;
+  probe.width = probe.height = 9;
+  pctx.drawImage(vid, vx - 12, vy - 12, 24, 24, 0, 0, 9, 9);
+  const d = pctx.getImageData(0, 0, 9, 9).data; let rr = 0, gg = 0, bb = 0;
   for (let i = 0; i < d.length; i += 4) { rr += d[i]; gg += d[i + 1]; bb += d[i + 2]; }
   const n = d.length / 4; S.key = [rr / n / 255, gg / n / 255, bb / n / 255];
-  S.sim = Math.min(S.sim, 0.25); save(); picking = false; $('hint').style.display = 'none'; syncSettings();
+  S.sim = +Math.min(0.4, Math.max(0.06, 0.55 * neutralDist())).toFixed(2); S.smo = 0.06; save(); picking = false; hint('Key color set', 2000); syncSettings();
 });
 
 // ---------- boot ----------
 fontsReady.then(() => {
   const sb = $('startBg'); sb.width = innerWidth; sb.height = innerHeight;
   SCENES.find(s => s.id === 'northpole').draw(sb.getContext('2d'), sb.width, sb.height);
-  buildStrip(); paintScene();
+  buildStrip();
 });
 }
 </script>

@@ -14,7 +14,7 @@ body{margin:0;background:#ddd;font:20px/1.4 Fredoka,system-ui,sans-serif;color:#
 h1{font:700 64px/1 "Mountains of Christmas",cursive;margin:.2in 0 .1in}
 .sub{font-size:24px;margin:0 0 .3in;color:#ffe3a3}
 .qr{background:#fff;padding:22px;border-radius:24px}
-.qr img,.qr canvas{display:block;width:3.6in!important;height:3.6in!important}
+.qr svg{display:block;width:3.6in!important;height:3.6in!important}
 ol{text-align:left;font-size:24px;margin:.35in 0 .15in;padding-left:1.2em}
 li{margin:.08in 0}
 .url{font-size:15px;color:#ffe3a3;word-break:break-all}
@@ -39,14 +39,14 @@ li{margin:.08in 0}
   </ol>
   <div class="url" id="show"></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="lib/qrcode.js"></script>
 <script>
 {
   const u = document.getElementById('u');
-  u.value = location.href.replace(/sign\.html.*$/, '');
+  u.value = location.href.replace(/sign\.html.*$/, '') + '?phone';
   const draw = () => {
-    document.getElementById('qr').innerHTML = '';
-    new QRCode(document.getElementById('qr'), { text: u.value, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M });
+    const q = qrcode(0, 'M'); q.addData(u.value); q.make();
+    document.getElementById('qr').innerHTML = q.createSvgTag({ scalable: true, margin: 2 });
     document.getElementById('show').textContent = u.value;
   };
   u.oninput = draw; draw();
