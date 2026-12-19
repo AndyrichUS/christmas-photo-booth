@@ -135,6 +135,7 @@ input{font:inherit}
   <div id="stage">
     <div id="frame">
       <canvas id="gl"></canvas>
+      <canvas id="st"></canvas>
       <canvas id="ov"></canvas>
       <div id="count"></div>
       <div id="flash"></div>
@@ -199,6 +200,7 @@ input{font:inherit}
 
 <script src="lib/qrcode.js"></script>
 <script src="scenes.js"></script>
+<script src="stickers.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -210,7 +212,8 @@ let S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 
-const vid = $('vid'), glc = $('gl'), ov = $('ov'), octx = ov.getContext('2d');
+const vid = $('vid'), glc = $('gl'), ov = $('ov'), octx = ov.getContext('2d'), stc = $('st'), sctx = stc.getContext('2d');
+let stickerStart = -1;
 let W = 0, H = 0, sizeKey = '', scene = SCENES[0], facing = 'user', stream = null, picking = false, busy = false, running = false;
 const bgc = document.createElement('canvas'), bctx = bgc.getContext('2d');
 
@@ -267,7 +270,7 @@ addEventListener('resize', layout);
 // Output size follows the cropped camera area, scaled up so photos stay sharp.
 function resize() {
   const [, , cw, ch] = crop(), pw = vid.videoWidth * cw, ph = vid.videoHeight * ch, k = Math.max(1, 1400 / Math.max(pw, ph));
-  W = Math.round(pw * k); H = Math.round(ph * k); glc.width = W; glc.height = H; gl.viewport(0, 0, W, H);
+  W = Math.round(pw * k); H = Math.round(ph * k); glc.width = W; glc.height = H; stc.width = W; stc.height = H; gl.viewport(0, 0, W, H);
   sizeKey = vid.videoWidth + 'x' + vid.videoHeight + crop().join(); paintScene(); layout();
 }
 function frame() {
@@ -280,6 +283,7 @@ function frame() {
   gl.uniform4fv(U('crop'), crop());
   gl.uniform1f(U('mir'), S.mirror ? 1 : 0); gl.uniform1f(U('sepia'), scene.tone === 'sepia' ? 1 : 0);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (stickerStart >= 0) { const faces = Stickers.update(glc, W, H); sctx.clearRect(0, 0, W, H); Stickers.draw(sctx, faces, stickerStart); }
 }
 
 // ---------- auto-frame: find the green screen and crop to it ----------
@@ -323,6 +327,7 @@ $('go').onclick = async () => {
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can\'t use the camera here. Open the booth link in Safari or Chrome.');
     if (!stream) await startCam();
+    Stickers.init();
     show('booth');
     if (!running) { running = true; requestAnimationFrame(frame); }
     hint('Pick a place below, then tap the red button', 6000);
@@ -386,16 +391,19 @@ $('shoot').onclick = async () => {
   const dots = [...$('dots').children]; dots.forEach(d => d.style.backgroundImage = ''); $('dots').style.display = 'flex';
   for (let i = 0; i < 4; i++) {
     setScene(seq[i]);
-    $('place').textContent = (i ? 'Next stop: ' : '') + seq[i].name; $('place').style.display = 'block';
+    const stick = i === 1 || i === 3;
+    stickerStart = stick ? Math.floor(Math.random() * Stickers.STYLES.length) : -1; Stickers.reset(); sctx.clearRect(0, 0, W, H);
+    $('place').textContent = (i ? 'Next stop: ' : '') + seq[i].name + (stick ? ' + stickers!' : ''); $('place').style.display = 'block';
     for (const n of [3, 2, 1]) { $('count').textContent = n; beep(660, 0.15); await wait(i === 0 && n === 3 ? 1200 : 900); }
     $('count').textContent = ''; beep(1320, 0.25);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d'); x.drawImage(glc, 0, 0); if (seq[i].over) seq[i].over(x, W, H);
+    const x = c.getContext('2d'); x.drawImage(glc, 0, 0); if (stick) x.drawImage(stc, 0, 0); if (seq[i].over) seq[i].over(x, W, H);
     shots.push(c);
     $('flash').classList.add('go'); requestAnimationFrame(() => requestAnimationFrame(() => $('flash').classList.remove('go')));
     dots[i].style.backgroundImage = `url(${c.toDataURL('image/jpeg', 0.5)})`;
     await wait(700);
   }
+  stickerStart = -1; sctx.clearRect(0, 0, W, H);
   $('place').style.display = 'none'; $('dots').style.display = 'none';
   cur = { id: Date.now(), name: '' }; $('name').value = ''; $('note').textContent = '';
   await compose(); show('result'); busy = false; $('shoot').disabled = false; poke();
