@@ -380,9 +380,15 @@ function beep(f, d) {
     o.start(); o.stop(actx.currentTime + d); } catch (e) {}
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// First shot uses the chosen backdrop; the rest mix Christmas, travel and fun.
 function pickScenes(first) {
-  const rest = SCENES.filter(s => s !== first).sort(() => Math.random() - 0.5);
-  return [first, ...rest].slice(0, 4);
+  const shuffle = a => a.sort(() => Math.random() - 0.5);
+  const pool = shuffle(SCENES.filter(s => s !== first)), seq = [first];
+  for (const cat of shuffle(['christmas', 'travel', 'fun'])) {
+    if (seq.length < 4 && !seq.some(s => s.cat === cat)) { const s = pool.find(x => x.cat === cat && !seq.includes(x)); if (s) seq.push(s); }
+  }
+  for (const s of pool) if (seq.length < 4 && !seq.includes(s)) seq.push(s);
+  return [seq[0], ...shuffle(seq.slice(1))];
 }
 let shots = [], cur = null;
 $('shoot').onclick = async () => {
@@ -517,10 +523,10 @@ $('frame').addEventListener('pointerdown', e => {
 });
 
 // ---------- boot ----------
-fontsReady.then(() => {
+Promise.all([fontsReady, imagesReady]).then(() => {
   const sb = $('startBg'); sb.width = innerWidth; sb.height = innerHeight;
-  SCENES.find(s => s.id === 'northpole').draw(sb.getContext('2d'), sb.width, sb.height);
-  buildStrip();
+  cover(sb.getContext('2d'), sb.width, sb.height, 'northern-lights');
+  buildStrip(); if (W) paintScene();
 });
 }
 </script>

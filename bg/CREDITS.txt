@@ -1,0 +1,2 @@
+Backdrop photos are free-to-use Unsplash photos (unsplash.com/license).
+IDs: see the image URLs in the git history: images.unsplash.com/photo-<id>
