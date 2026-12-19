@@ -43,6 +43,7 @@ const C = window.BOOTH_CONFIG || {}, $ = id => document.getElementById(id);
 const TV = new URLSearchParams(location.search).has('tv');
 if (TV) document.body.classList.add('tv');
 const img = (r, t) => `https://res.cloudinary.com/${encodeURIComponent(C.cloudName)}/image/upload/${t ? t + '/' : ''}v${r.version}/${r.public_id}.${r.format || 'jpg'}`;
+const HIDE = ['ehphvs7ubjqew4oesfoy']; // setup test image
 let list = [], seen = new Set(), first = true, queue = [];
 
 async function load() {
@@ -51,7 +52,7 @@ async function load() {
     const r = await fetch(`https://res.cloudinary.com/${encodeURIComponent(C.cloudName)}/image/list/${encodeURIComponent(C.tag)}.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     const data = await r.json();
-    list = (data.resources || []).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+    list = (data.resources || []).filter(r => !HIDE.includes(r.public_id)).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
   } catch (e) { if (!list.length) $('grid').innerHTML = '<p class="empty">No photos yet. They\'ll show up here as people use the booth.</p>'; return; }
   const fresh = list.filter(r => !seen.has(r.public_id));
   fresh.forEach(r => seen.add(r.public_id));
