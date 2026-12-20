@@ -1,6 +1,6 @@
-// Fill in cloudName once the free Cloudinary account is set up (see README).
+// Album settings. The upload preset and album tag are encrypted with the family password
+// (see fam.js); the public booth can't upload or list the album without it.
 window.BOOTH_CONFIG = {
   cloudName: 'aby93fwn',
-  uploadPreset: '',  // uploads off after the party; was 'booth2026'
-  tag: 'christmas2026',   // every photo gets this tag; the album lists it
+  fam: {"salt":"UAqPEMqq2N15BcXSIyW9Jw==","iv":"rNe8rpNoHjB9RVGH","iter":250000,"data":"6u7gkvY65cYC6Ix0qjT9VQr40iJ72a+dhh+Qs5dy4U2Ofn4kU/Y9IeRn+w/Ba05/b3kZnP7dsNwQ0LWH"},
 };
