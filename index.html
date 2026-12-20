@@ -486,7 +486,7 @@ async function shareBlob(blobs) {
 }
 // ---------- sending: album/TV, text, print, save (any combination) ----------
 const C = window.BOOTH_CONFIG || {};
-const ALBUM = !!C.cloudName;
+const ALBUM = !!(C.cloudName && C.uploadPreset);
 if (!ALBUM) $('rowAlbum').style.display = 'none';
 if (PHONE) $('oSave').checked = true;
 async function upload(blob) {
