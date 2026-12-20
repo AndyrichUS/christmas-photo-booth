@@ -16,6 +16,10 @@ header p{margin:6px 0 0;color:var(--muted)}
 main{max-width:1240px;margin:0 auto;padding:16px 20px 50px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
 main a{display:block;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35);background:#163a2f}
 main img{display:block;width:100%;height:auto}
+#lock{max-width:420px;margin:40px auto;padding:24px;background:#163a2f;border-radius:20px;display:grid;gap:12px}
+#lock[hidden]{display:none}#lock h2{margin:0;font:italic 700 30px/1 "Playfair Display",serif}#lock p{margin:0;color:var(--muted)}
+#pw{padding:12px 14px;border-radius:12px;border:2px solid #2d5a4b;background:#10291f;color:#fff;font-size:17px}
+body.locked header a,body.locked main,body.locked #tv{display:none!important}
 .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:60px 0}
 /* TV slideshow */
 #tv{position:fixed;inset:0;background:#081a14;display:none;align-items:center;justify-content:center;cursor:none}
@@ -34,9 +38,11 @@ body.tv header,body.tv main{display:none}
   <a class="btn" href="?tv">Play as TV slideshow</a>
 </header>
 <main id="grid"><p class="empty">Loading photos…</p></main>
+<form id="lock" hidden><h2>Family album</h2><p>Enter the family password to see the photos.</p><input type="password" id="pw" placeholder="Family password" autocomplete="current-password"><button class="btn">Unlock</button><p id="lmsg"></p></form>
 <div id="tv"><div id="tvTitle">Christmas 2026</div><span id="new">New!</span><img id="a" alt=""><img id="b" alt=""><div id="tvFoot"></div></div>
 
 <script src="config.js"></script>
+<script src="fam.js"></script>
 <script>
 {
 const C = window.BOOTH_CONFIG || {}, $ = id => document.getElementById(id);
@@ -44,12 +50,14 @@ const TV = new URLSearchParams(location.search).has('tv');
 if (TV) document.body.classList.add('tv');
 const img = (r, t) => `https://res.cloudinary.com/${encodeURIComponent(C.cloudName)}/image/upload/${t ? t + '/' : ''}v${r.version}/${r.public_id}.${r.format || 'jpg'}`;
 const HIDE = ['ehphvs7ubjqew4oesfoy']; // setup test image
+let FAM = Fam.get();
 let list = [], seen = new Set(), first = true, queue = [];
 
 async function load() {
-  if (!C.cloudName) { $('grid').innerHTML = '<p class="empty">The album isn\'t connected yet: add the Cloudinary cloud name to config.js.</p>'; return; }
+  if (!C.cloudName) { $('grid').innerHTML = '<p class="empty">The album isn\'t connected yet.</p>'; return; }
+  if (!FAM) return;
   try {
-    const r = await fetch(`https://res.cloudinary.com/${encodeURIComponent(C.cloudName)}/image/list/${encodeURIComponent(C.tag)}.json?t=${Date.now()}`, { cache: 'no-store' });
+    const r = await fetch(`https://res.cloudinary.com/${encodeURIComponent(C.cloudName)}/image/list/${encodeURIComponent(FAM.tag)}.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status);
     const data = await r.json();
     list = (data.resources || []).filter(r => !HIDE.includes(r.public_id)).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
@@ -73,6 +81,12 @@ function next() {
   el.onload = () => { el.classList.add('on'); other.classList.remove('on'); $('new').style.display = isNew ? 'block' : 'none'; };
   el.src = img(r, 'w_1600'); showA = !showA;
 }
+if (!FAM) { document.body.classList.add('locked'); $('lock').hidden = false; }
+$('lock').onsubmit = async e => {
+  e.preventDefault();
+  try { FAM = await Fam.unlock($('pw').value); document.body.classList.remove('locked'); $('lock').hidden = true; load(); }
+  catch (err) { $('lmsg').textContent = err.message; }
+};
 load(); setInterval(load, TV ? 15000 : 30000);
 if (TV) { setTimeout(next, 1500); setInterval(next, 8000); }
 }

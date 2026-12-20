@@ -40,6 +40,12 @@ input{font:inherit}
 #show img.on{opacity:1}
 #showCap{position:absolute;bottom:4vh;left:0;right:0;text-align:center;font:italic 700 clamp(22px,4vh,40px)/1 "Playfair Display",serif}
 #err{color:#ffb4b4;margin-top:16px;font-size:16px;max-width:600px}
+#famBtn{position:absolute;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 14px);background:rgba(0,0,0,.45);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600}
+#famBox{position:absolute;inset:0;background:rgba(5,15,12,.85);display:grid;place-items:center;z-index:20;padding:16px}
+#famBox[hidden]{display:none}
+.famCard{background:#163a2f;border-radius:20px;padding:24px;width:min(400px,100%);display:grid;gap:12px;text-align:left}
+.famCard h2{margin:0;font:italic 700 30px/1 "Playfair Display",serif}.famCard p{margin:0;color:var(--muted)}
+#famPw{padding:12px 14px;border-radius:12px;border:2px solid #2d5a4b;background:#10291f;color:#fff;font-size:17px}
 
 /* booth */
 #stage{flex:1;position:relative;display:grid;place-items:center;padding:10px}
@@ -143,6 +149,13 @@ input{font:inherit}
     </div>
   </div>
   <div id="err"></div>
+  <button id="famBtn">Family album 🔒</button>
+  <div id="famBox" hidden><div class="famCard">
+    <h2>Family album</h2>
+    <p id="famMsg">Enter the family password to send photos to the album and TV.</p>
+    <input type="password" id="famPw" placeholder="Family password" autocomplete="current-password">
+    <div class="row"><button class="btn pri" id="famGo">Unlock</button><button class="btn" id="famCancel">Cancel</button></div>
+  </div></div>
   <div id="show"><img id="showA" alt=""><img id="showB" alt=""><div id="showCap">Tap anywhere to take yours!</div></div>
 </section>
 
@@ -223,6 +236,7 @@ input{font:inherit}
 </section>
 
 <script src="config.js"></script>
+<script src="fam.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="scenes.js"></script>
 <script src="stickers.js"></script>
@@ -486,18 +500,36 @@ async function shareBlob(blobs) {
 }
 // ---------- sending: album/TV, text, print, save (any combination) ----------
 const C = window.BOOTH_CONFIG || {};
-const ALBUM = !!(C.cloudName && C.uploadPreset);
-if (!ALBUM) $('rowAlbum').style.display = 'none';
+let FAM = Fam.get();
+const albumOn = () => !!(C.cloudName && FAM);
+function famUI() {
+  $('rowAlbum').style.display = albumOn() ? '' : 'none';
+  $('famBtn').textContent = FAM ? 'Family album ✓' : 'Family album 🔒';
+  $('famBtn').style.display = C.cloudName && C.fam && !PHONE ? '' : 'none';
+}
+famUI();
+$('famBtn').onclick = () => {
+  if (FAM) { $('famMsg').textContent = 'Family album is on for this device. Lock it to turn it off.'; $('famPw').hidden = true; $('famGo').textContent = 'Lock'; }
+  else { $('famMsg').textContent = 'Enter the family password to send photos to the album and TV.'; $('famPw').hidden = false; $('famPw').value = ''; $('famGo').textContent = 'Unlock'; }
+  $('famBox').hidden = false; if (!FAM) $('famPw').focus();
+};
+$('famCancel').onclick = () => { $('famBox').hidden = true; };
+$('famGo').onclick = async () => {
+  if (FAM) { Fam.lock(); FAM = null; famUI(); $('famBox').hidden = true; return; }
+  try { FAM = await Fam.unlock($('famPw').value); famUI(); $('famBox').hidden = true; }
+  catch (e) { $('famMsg').textContent = e.message; }
+};
+$('famPw').onkeydown = e => { if (e.key === 'Enter') $('famGo').click(); };
 if (PHONE) $('oSave').checked = true;
 async function upload(blob) {
-  const fd = new FormData(); fd.append('file', blob, 'christmas-2026.jpg'); fd.append('upload_preset', C.uploadPreset); fd.append('tags', C.tag);
+  const fd = new FormData(); fd.append('file', blob, 'christmas-2026.jpg'); fd.append('upload_preset', FAM.preset); fd.append('tags', FAM.tag);
   const r = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(C.cloudName)}/image/upload`, { method: 'POST', body: fd });
   const j = await r.json(); if (!r.ok) throw new Error(j.error?.message || r.status); return j;
 }
 const retry = []; // uploads that failed (e.g. Wi-Fi blip) are retried every minute
 setInterval(async () => { for (const it of retry.splice(0)) { try { await upload(it); } catch (e) { retry.push(it); } } }, 60000);
 $('send').onclick = async () => {
-  const want = { album: ALBUM && $('oAlbum').checked, text: $('oText').checked, print: $('oPrint').checked, save: $('oSave').checked };
+  const want = { album: albumOn() && $('oAlbum').checked, text: $('oText').checked, print: $('oPrint').checked, save: $('oSave').checked };
   if (!Object.values(want).some(Boolean)) { $('note').textContent = 'Tick at least one option above.'; return; }
   await latest(); const blob = cur.blob, msgs = [];
   let up = null;
