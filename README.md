@@ -1,7 +1,7 @@
 # Christmas Photo Booth
 
 Green-screen photo booth that runs in Safari on an iPad (and on guests' phones via QR code).
-Live site: https://andyrichus.github.io/christmas-photo-booth/
+Live site: https://photobooth.andyrichardson.co/
 
 - `index.html` – the booth (4-shot quad, face stickers, real photo backdrops)
 - `album.html` – Christmas 2026 album; `album.html?tv` = TV slideshow
